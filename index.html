@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<h1>Abstract Field</h1>
+<button id="regen">Regenerate</button>
+</header>
+
+
+<main>
+<canvas id="art"></canvas>
+</main>
+
+
+<footer>Generative abstract art • no trackers • offline-friendly</footer>
+
+
+<script>
+const canvas = document.getElementById('art');
+const ctx = canvas.getContext('2d');
+const DPR = Math.max(1, window.devicePixelRatio || 1);
+
+
+function resize() {
+canvas.width = Math.floor(window.innerWidth * DPR);
+canvas.height = Math.floor(window.innerHeight * DPR);
+ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+draw();
+}
+
+
+function rnd(min, max) { return Math.random() * (max - min) + min; }
+
+
+function draw() {
+const w = canvas.width / DPR;
+const h = canvas.height / DPR;
+
+
+ctx.clearRect(0, 0, w, h);
+
+
+// soft gradient base
+const g = ctx.createLinearGradient(0, 0, w, h);
+g.addColorStop(0, '#0b1026');
+g.addColorStop(1, '#120a2a');
+ctx.fillStyle = g;
+ctx.fillRect(0, 0, w, h);
+
+
+const palette = ['#7cf6ff', '#ff7ad9', '#ffd36e', '#7cffb2'];
+
+
+// flowing ribbons
+for (let i = 0; i < 24; i++) {
+ctx.beginPath();
+const x0 = rnd(-w * .2, w * 1.2);
+const y0 = rnd(-h * .2, h * 1.2);
+ctx.moveTo(x0, y0);
+for (let s = 0; s < 6; s++) {
+ctx.bezierCurveTo(
+rnd(0, w), rnd(0, h),
+rnd(0, w), rnd(0, h),
+rnd(0, w), rnd(0, h)
+);
+}
+ctx.strokeStyle = palette[Math.floor(Math.random() * palette.length)] + 'aa';
+ctx.lineWidth = rnd(1, 3);
+ctx.stroke();
+}
+
+
+// glowing orbs
+for (let i = 0; i < 40; i++) {
+const x = rnd(0, w);
+const y = rnd(0, h);
+const r = rnd(6, 28);
+const grad = ctx.createRadialGradient(x, y, 0, x, y, r);
+const col = palette[Math.floor(Math.random() * palette.length)];
+grad.addColorStop(0, col + 'cc');
+grad.addColorStop(1, col + '00');
+ctx.fillStyle = grad;
+ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill();
+}
+}
+
+
+document.getElementById('regen').addEventListener('click', draw);
+window.addEventListener('resize', resize);
+resize();
+</script>
+</body>
+</html>
